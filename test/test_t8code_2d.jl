@@ -327,6 +327,32 @@ end
     @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
 end
 
+@testitem "T8codeMesh2D: elixir_euler_RAE2822airfoil_transonic.jl" setup=[
+    Setup,
+    T8codeMesh2D
+] tags=[:t8code_part1] begin
+    # TODO: Use the CAD geometry once T8code.jl supports t8code_jll with OpenCASCADE
+    # (v4.0.12 or newer). Until then, the elements are not curved.
+    @test_trixi_include(joinpath(EXAMPLES_DIR, "elixir_euler_RAE2822airfoil_transonic.jl"),
+                        l2=[
+                            0.0030737011443801097,
+                            0.0023844767958213445,
+                            0.003146786051906519,
+                            0.008241588508359678
+                        ],
+                        linf=[
+                            0.4533516191793012,
+                            1.0001288126594499,
+                            0.7609964114658848,
+                            1.0087594129131352
+                        ],
+                        use_cad_geometry=false,
+                        tspan=(0.0, 0.1))
+    # Ensure that we do not have excessive memory allocations
+    # (e.g., from type instabilities)
+    @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
+end
+
 @testitem "T8codeMesh2D: elixir_mhd_alfven_wave.jl" setup=[Setup, T8codeMesh2D] tags=[:t8code_part1] begin
     # This test is identical to the one in `test_p4est_2d.jl`.
     @test_trixi_include(joinpath(EXAMPLES_DIR, "elixir_mhd_alfven_wave.jl"),
